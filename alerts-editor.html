@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Help Desk Alert Editor</title>
+    <link rel="icon" href="favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="alerts.css">
+    <style>
+        :root {
+            --orange: #FF6600;
+            --orange-dark: #D45500;
+            --ink: #1A1A1A;
+            --muted: #5C5C5C;
+            --line: #DADADA;
+            --soft: #F6F6F6;
+            --red: #CC0000;
+            --green: #1E7B34;
+            --blue: #0066CC;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        body {
+            margin: 0;
+            font-family: 'Ubuntu', Arial, sans-serif;
+            background: #FFFFFF;
+            color: var(--ink);
+            line-height: 1.45;
+        }
+
+        header.top {
+            background: var(--orange);
+            color: #FFFFFF;
+            padding: 18px 16px;
+            text-align: center;
+        }
+        header.top h1 { margin: 0; font-size: 1.5em; }
+        header.top p { margin: 4px 0 0; }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 16px 60px;
+        }
+
+        h2.step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 36px 0 12px;
+            font-size: 1.3em;
+        }
+        h2.step .num {
+            flex: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--orange);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+        }
+
+        .hint { color: var(--muted); font-size: 0.95em; margin: 4px 0 12px; }
+
+        .notice {
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin: 16px 0;
+            border: 1px solid var(--line);
+            background: var(--soft);
+        }
+        .notice.ok { border-color: #A8D5B3; background: #EEF8F0; }
+        .notice.warn { border-color: #F0C36D; background: #FFF8E6; }
+        .notice.bad { border-color: #E89A9A; background: #FDEEEE; }
+        .notice ul { margin: 6px 0 0; padding-left: 20px; }
+
+        /* Buttons */
+        .btn {
+            font: inherit;
+            font-weight: 700;
+            border-radius: 22px;
+            padding: 9px 18px;
+            cursor: pointer;
+            border: 2px solid var(--orange);
+            background: var(--orange);
+            color: #FFFFFF;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover { background: var(--orange-dark); border-color: var(--orange-dark); }
+        .btn.secondary { background: #FFFFFF; color: var(--orange-dark); }
+        .btn.secondary:hover { background: #FFF2E8; }
+        .btn.small { padding: 5px 12px; font-size: 0.85em; }
+        .btn.danger { background: #FFFFFF; color: var(--red); border-color: var(--red); }
+        .btn.danger:hover { background: #FDEEEE; }
+        .btn.resolve { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+        .btn.resolve:hover { filter: brightness(0.9); }
+        .btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+            outline: 3px solid #1F6FEB;
+            outline-offset: 2px;
+        }
+
+        /* Alert list */
+        .list-group h3 { margin: 18px 0 8px; font-size: 1.05em; }
+        .alert-row {
+            border: 1px solid var(--line);
+            border-left: 6px solid var(--line);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin: 8px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .alert-row.k-outages { border-left-color: var(--red); }
+        .alert-row.k-maintenance { border-left-color: var(--blue); }
+        .alert-row.is-past { opacity: 0.65; }
+        .alert-row .info { flex: 1 1 320px; min-width: 0; }
+        .alert-row .title { font-weight: 700; overflow-wrap: anywhere; }
+        .alert-row .when { color: var(--muted); font-size: 0.9em; }
+        .alert-row .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .pill {
+            display: inline-block;
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 9px;
+            border-radius: 10px;
+            margin-right: 6px;
+            vertical-align: 1px;
+        }
+        .pill.active { background: #FFE14D; color: #000000; }
+        .pill.resolved { background: #BFEABF; color: #0B3D16; }
+        .pill.upcoming { background: #D6E6FA; color: #0A3A73; }
+        .pill.past { background: #E6E6E6; color: #444444; }
+        .empty { color: var(--muted); font-style: italic; margin: 6px 0; }
+
+        details.old summary { cursor: pointer; color: var(--muted); margin: 8px 0; }
+
+        /* Form */
+        .card {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 18px;
+            background: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+        .card.editing { border: 2px solid var(--orange); }
+        .field { margin: 0 0 16px; }
+        .field > label, .field > legend {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .field .sub { font-weight: 400; color: var(--muted); font-size: 0.9em; }
+        fieldset.field { border: 0; padding: 0; margin: 0 0 16px; }
+        input[type="text"], textarea, input[type="datetime-local"] {
+            width: 100%;
+            font: inherit;
+            padding: 9px 10px;
+            border: 1px solid #A9A9A9;
+            border-radius: 6px;
+        }
+        textarea { min-height: 70px; resize: vertical; }
+        input[type="datetime-local"] { max-width: 260px; }
+        .type-choice { display: flex; flex-wrap: wrap; gap: 10px; }
+        .type-choice label {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            border: 2px solid var(--line);
+            border-radius: 8px;
+            padding: 10px 12px;
+            cursor: pointer;
+            flex: 1 1 260px;
+            font-weight: 400;
+        }
+        .type-choice label strong { display: block; }
+        .type-choice input:checked + span strong { color: var(--orange-dark); }
+        .type-choice label:has(input:checked) { border-color: var(--orange); background: #FFF6EF; }
+        .time-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .check { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-weight: 400; }
+        .field-error { color: var(--red); font-size: 0.9em; margin-top: 4px; }
+        .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+        @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+
+        /* Preview */
+        .preview-frame {
+            border: 2px dashed var(--line);
+            border-radius: 10px;
+            padding: 6px;
+            min-height: 60px;
+        }
+        .preview-frame .alerts-container { width: 100%; margin: 6px auto; }
+
+        /* Publish */
+        .publish-steps { padding-left: 22px; margin: 8px 0; }
+        .publish-steps li { margin: 10px 0; }
+        kbd {
+            font-family: inherit;
+            font-size: 0.85em;
+            border: 1px solid #BBBBBB;
+            border-bottom-width: 2px;
+            border-radius: 4px;
+            padding: 0 5px;
+            background: var(--soft);
+        }
+        textarea.json {
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.85em;
+            min-height: 220px;
+            background: var(--soft);
+        }
+        .copied { color: var(--green); font-weight: 700; margin-left: 8px; }
+
+        .unsaved {
+            position: sticky;
+            bottom: 0;
+            background: #FFF8E6;
+            border-top: 2px solid #F0C36D;
+            padding: 10px 16px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .unsaved a { color: var(--orange-dark); }
+    </style>
+</head>
+<body>
+    <header class="top">
+        <h1>Help Desk Alert Editor</h1>
+        <p>Post, update, or resolve the outage and maintenance banners on helpdesk.helio.health</p>
+    </header>
+
+    <main>
+        <div id="load-status" class="notice" role="status">Loading the alerts that are on the live page now&hellip;</div>
+
+        <!-- STEP 1 -->
+        <h2 class="step"><span class="num">1</span> Current alerts</h2>
+        <p class="hint">These are the alerts saved right now. Use <strong>Resolve now</strong> when an outage is fixed, or <strong>Edit</strong> to post an update.</p>
+        <div id="alert-list"></div>
+
+        <!-- STEP 2 -->
+        <h2 class="step"><span class="num">2</span> <span id="form-title">Add a new alert</span></h2>
+        <form id="alert-form" class="card" novalidate>
+            <fieldset class="field">
+                <legend>What kind of alert?</legend>
+                <div class="type-choice">
+                    <label>
+                        <input type="radio" name="kind" value="outages" checked>
+                        <span><strong>Outage</strong> Something is broken right now (red banner).</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="kind" value="maintenance">
+                        <span><strong>Planned maintenance</strong> Scheduled work, with a set start and end (blue banner).</span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <div class="field">
+                <label for="f-title">Headline <span class="sub">(required, keep it short)</span></label>
+                <input type="text" id="f-title" maxlength="120" placeholder="e.g. Email delays">
+                <div class="field-error" id="err-title" hidden></div>
+            </div>
+
+            <div class="field">
+                <label for="f-description">What's happening? <span class="sub">(who or what is affected)</span></label>
+                <textarea id="f-description" placeholder="e.g. Some staff may not be able to send or receive email."></textarea>
+            </div>
+
+            <div class="field">
+                <label for="f-details">What should staff do? <span class="sub">(optional)</span></label>
+                <textarea id="f-details" placeholder="e.g. No need to submit a ticket. We're working with the vendor and will post an update by 2:00 PM."></textarea>
+            </div>
+
+            <div class="two-col">
+                <div class="field">
+                    <label for="f-start">Start time</label>
+                    <div class="time-row">
+                        <input type="datetime-local" id="f-start">
+                        <button type="button" class="btn secondary small" data-now="f-start">Now</button>
+                    </div>
+                    <div class="field-error" id="err-start" hidden></div>
+                </div>
+
+                <div class="field">
+                    <label for="f-end">End time</label>
+                    <div class="time-row">
+                        <input type="datetime-local" id="f-end">
+                        <button type="button" class="btn secondary small" data-now="f-end">Now</button>
+                    </div>
+                    <label class="check" id="ongoing-wrap">
+                        <input type="checkbox" id="f-ongoing" checked>
+                        Still happening, no end time yet
+                    </label>
+                    <div class="field-error" id="err-end" hidden></div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn" id="save-btn">Add alert</button>
+                <button type="button" class="btn secondary" id="cancel-btn" hidden>Cancel editing</button>
+            </div>
+        </form>
+
+        <!-- STEP 3 -->
+        <h2 class="step"><span class="num">3</span> Check the preview</h2>
+        <p class="hint">This is what visitors will see on the Help Desk page right now. Resolved outages stay up for 3 hours, then disappear on their own.</p>
+        <div class="preview-frame">
+            <div class="alerts-container" id="preview">
+                <section class="outage-alert" hidden>
+                    <h2></h2>
+                    <div class="outage-item"></div>
+                </section>
+                <section class="maintenance-alert" hidden>
+                    <h2>Planned Maintenance</h2>
+                    <div class="maintenance-container"></div>
+                </section>
+            </div>
+            <p class="empty" id="preview-empty">No banners will show right now.</p>
+        </div>
+
+        <!-- STEP 4 -->
+        <h2 class="step"><span class="num">4</span> Publish</h2>
+        <div id="publish-blocked" class="notice bad" hidden></div>
+        <div id="publish-ready">
+            <p class="hint">Nothing is live until you do these steps. You need to be signed in to GitHub.</p>
+            <ol class="publish-steps">
+                <li>
+                    <button type="button" class="btn" id="copy-btn">Copy alerts</button>
+                    <span class="copied" id="copied-msg" hidden role="status">Copied!</span>
+                </li>
+                <li>
+                    <a class="btn secondary" id="github-link" target="_blank" rel="noopener"
+                       href="https://github.com/Helio-Health-IS/HelpDesk-Public-Page/edit/main/alerts.json">Open alerts.json on GitHub</a>
+                </li>
+                <li>On GitHub, click inside the file, press <kbd>Ctrl</kbd>+<kbd>A</kbd> to select everything, then <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste.</li>
+                <li>Click the green <strong>Commit changes&hellip;</strong> button, type a short note (e.g. "Email outage resolved"), then click <strong>Commit changes</strong> again.</li>
+                <li>The Help Desk page updates in about 2 minutes. Open <a href="index.html" target="_blank" rel="noopener">helpdesk.helio.health</a> to check it.</li>
+            </ol>
+            <details>
+                <summary>Show the text being copied</summary>
+                <textarea class="json" id="json-out" readonly aria-label="alerts.json contents"></textarea>
+            </details>
+        </div>
+    </main>
+
+    <div class="unsaved" id="unsaved-bar" hidden>
+        You have changes that are not live yet. <a href="#publish-ready" id="unsaved-link">Go to step 4: Publish</a>
+    </div>
+
+    <script src="alerts.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        var A = window.HelioAlerts;
+        var HELP_TEXT = 'Outage and maintenance banners for the Help Desk page. Use alerts-editor.html to make changes instead of editing this file by hand.';
+
+        var data = { outages: [], maintenance: [] };
+        var editing = null;      // { kind, index } while editing an existing alert
+        var dirty = false;
+        var publishedJson = '';  // what was loaded from the live site
+
+        var $ = function (id) { return document.getElementById(id); };
+        var form = $('alert-form');
+
+        // ---------- helpers ----------
+
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+        // Date -> "YYYY-MM-DDTHH:MM" (the format datetime-local inputs and alerts.json use)
+        function toLocalValue(d) {
+            return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+                'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        }
+
+        function nowValue() { return toLocalValue(new Date()); }
+
+        function kindLabel(kind) { return kind === 'outages' ? 'Outage' : 'Maintenance'; }
+
+        function serialize() {
+            var out = { _help: HELP_TEXT, outages: [], maintenance: [] };
+            ['outages', 'maintenance'].forEach(function (kind) {
+                out[kind] = data[kind].map(function (item) {
+                    var clean = {
+                        title: (item.title || '').trim(),
+                        description: (item.description || '').trim(),
+                        details: (item.details || '').trim(),
+                        start: item.start || '',
+                        end: item.end || ''
+                    };
+                    if (!clean.end && kind === 'outages') clean.end = null;
+                    return clean;
+                });
+            });
+            return JSON.stringify(out, null, 2) + '\n';
+        }
+
+        function setDirty() {
+            dirty = serialize() !== publishedJson;
+            $('unsaved-bar').hidden = !dirty;
+        }
+
+        function button(text, cls, onClick) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn small ' + cls;
+            b.textContent = text;
+            b.addEventListener('click', onClick);
+            return b;
+        }
+
+        function describeWhen(item, kind, status) {
+            var start = A.parseDate(item.start);
+            var end = A.parseDate(item.end);
+            var s = start ? A.formatDate(start) : '?';
+            if (status === 'upcoming') return 'Starts ' + s + (end ? ', ends ' + A.formatDate(end) : '');
+            if (!end) return 'Started ' + s + ', no end time yet';
+            return s + '  to  ' + A.formatDate(end);
+        }
+
+        var STATUS_TEXT = {
+            outages: {
+                active: 'Showing now',
+                resolved: 'Resolved, still showing',
+                upcoming: 'Not started yet',
+                past: 'Over, hidden'
+            },
+            maintenance: {
+                active: 'In progress',
+                upcoming: 'Scheduled, showing',
+                past: 'Over, hidden'
+            }
+        };
+
+        // ---------- step 1: list ----------
+
+        function renderList() {
+            var now = new Date();
+            var host = $('alert-list');
+            host.innerHTML = '';
+
+            ['outages', 'maintenance'].forEach(function (kind) {
+                var group = document.createElement('div');
+                group.className = 'list-group';
+                var h = document.createElement('h3');
+                h.textContent = kind === 'outages' ? 'Outages' : 'Planned maintenance';
+                group.appendChild(h);
+
+                var rows = data[kind].map(function (item, index) {
+                    var valid = A.validateItem(item, kind, index).length === 0;
+                    var status = valid ? A.statusOf(item, kind, now) : 'past';
+                    return { item: item, index: index, status: status, valid: valid };
+                }).sort(function (a, b) {
+                    var ap = a.status === 'past', bp = b.status === 'past';
+                    if (ap !== bp) return ap ? 1 : -1;
+                    return (A.parseDate(b.item.start) || 0) - (A.parseDate(a.item.start) || 0);
+                });
+
+                var current = rows.filter(function (r) { return r.status !== 'past'; });
+                var old = rows.filter(function (r) { return r.status === 'past'; });
+
+                if (!current.length) {
+                    var none = document.createElement('p');
+                    none.className = 'empty';
+                    none.textContent = kind === 'outages' ? 'No outages showing.' : 'No maintenance scheduled.';
+                    group.appendChild(none);
+                }
+                current.forEach(function (r) { group.appendChild(row(kind, r)); });
+
+                if (old.length) {
+                    var det = document.createElement('details');
+                    det.className = 'old';
+                    var sum = document.createElement('summary');
+                    sum.textContent = 'Older ' + (kind === 'outages' ? 'outages' : 'maintenance') + ' (' + old.length + ')';
+                    det.appendChild(sum);
+                    old.forEach(function (r) { det.appendChild(row(kind, r)); });
+                    group.appendChild(det);
+                }
+                host.appendChild(group);
+            });
+        }
+
+        function row(kind, r) {
+            var item = r.item;
+            var div = document.createElement('div');
+            div.className = 'alert-row k-' + kind + (r.status === 'past' ? ' is-past' : '');
+
+            var info = document.createElement('div');
+            info.className = 'info';
+            var title = document.createElement('div');
+            title.className = 'title';
+            var pill = document.createElement('span');
+            pill.className = 'pill ' + (r.valid ? r.status : 'past');
+            pill.textContent = r.valid ? STATUS_TEXT[kind][r.status] : 'Has a problem';
+            title.appendChild(pill);
+            title.appendChild(document.createTextNode(item.title || '(no headline)'));
+            var when = document.createElement('div');
+            when.className = 'when';
+            when.textContent = r.valid ? describeWhen(item, kind, r.status) : A.validateItem(item, kind, r.index).join(' ');
+            info.appendChild(title);
+            info.appendChild(when);
+
+            var actions = document.createElement('div');
+            actions.className = 'actions';
+            if (kind === 'outages' && r.status === 'active') {
+                actions.appendChild(button('Resolve now', 'resolve', function () { resolveNow(r.index); }));
+            }
+            actions.appendChild(button('Edit', 'secondary', function () { startEdit(kind, r.index); }));
+            actions.appendChild(button('Remove', 'danger', function () { removeItem(kind, r.index); }));
+
+            div.appendChild(info);
+            div.appendChild(actions);
+            return div;
+        }
+
+        function resolveNow(index) {
+            var item = data.outages[index];
+            var start = A.parseDate(item.start);
+            // Times are saved to the minute, so compare at that precision.
+            // End must be after start; use start + 1 minute if it began this same minute.
+            var end = A.parseDate(nowValue());
+            if (start && end <= start) end = new Date(start.getTime() + 60000);
+            item.end = toLocalValue(end);
+            if (editing && editing.kind === 'outages' && editing.index === index) {
+                $('f-end').value = item.end;
+                $('f-ongoing').checked = false;
+                syncEndField();
+            }
+            refreshAll();
+        }
+
+        function removeItem(kind, index) {
+            var item = data[kind][index];
+            if (!confirm('Remove "' + (item.title || 'this alert') + '" from the list?\n\nTip: to end an outage, use "Resolve now" instead so people can see it was fixed.')) return;
+            data[kind].splice(index, 1);
+            if (editing && editing.kind === kind) {
+                if (editing.index === index) resetForm();
+                else if (editing.index > index) editing.index--;
+            }
+            refreshAll();
+        }
+
+        // ---------- step 2: form ----------
+
+        function selectedKind() {
+            return form.querySelector('input[name="kind"]:checked').value;
+        }
+
+        function syncEndField() {
+            var kind = selectedKind();
+            var ongoingWrap = $('ongoing-wrap');
+            var ongoing = $('f-ongoing');
+            ongoingWrap.hidden = kind !== 'outages';
+            var endDisabled = kind === 'outages' && ongoing.checked;
+            $('f-end').disabled = endDisabled;
+            form.querySelector('[data-now="f-end"]').disabled = endDisabled;
+            if (endDisabled) $('f-end').value = '';
+        }
+
+        function clearErrors() {
+            ['title', 'start', 'end'].forEach(function (f) {
+                var e = $('err-' + f);
+                e.hidden = true;
+                e.textContent = '';
+            });
+        }
+
+        function showError(field, msg) {
+            var e = $('err-' + field);
+            e.textContent = msg;
+            e.hidden = false;
+        }
+
+        function resetForm() {
+            editing = null;
+            form.reset();
+            $('f-start').value = nowValue();
+            $('f-ongoing').checked = true;
+            form.querySelectorAll('input[name="kind"]').forEach(function (r) { r.disabled = false; });
+            $('form-title').textContent = 'Add a new alert';
+            $('save-btn').textContent = 'Add alert';
+            $('cancel-btn').hidden = true;
+            form.classList.remove('editing');
+            clearErrors();
+            syncEndField();
+        }
+
+        function startEdit(kind, index) {
+            var item = data[kind][index];
+            editing = { kind: kind, index: index };
+            form.querySelector('input[name="kind"][value="' + kind + '"]').checked = true;
+            // Switching type while editing would move the alert between lists; keep it simple.
+            form.querySelectorAll('input[name="kind"]').forEach(function (r) { r.disabled = true; });
+            $('f-title').value = item.title || '';
+            $('f-description').value = item.description || '';
+            $('f-details').value = item.details || '';
+            $('f-start').value = item.start || '';
+            $('f-ongoing').checked = kind === 'outages' && !item.end;
+            syncEndField();
+            $('f-end').value = item.end || '';
+            $('form-title').textContent = 'Edit: ' + (item.title || kindLabel(kind));
+            $('save-btn').textContent = 'Save changes';
+            $('cancel-btn').hidden = false;
+            form.classList.add('editing');
+            clearErrors();
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            $('f-title').focus({ preventScroll: true });
+        }
+
+        function readForm() {
+            var kind = selectedKind();
+            var ongoing = kind === 'outages' && $('f-ongoing').checked;
+            return {
+                kind: kind,
+                item: {
+                    title: $('f-title').value.trim(),
+                    description: $('f-description').value.trim(),
+                    details: $('f-details').value.trim(),
+                    start: $('f-start').value,
+                    end: ongoing ? null : $('f-end').value
+                }
+            };
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            clearErrors();
+            var f = readForm();
+            var item = f.item;
+            var ok = true;
+            var start = A.parseDate(item.start);
+            var end = A.parseDate(item.end);
+
+            if (!item.title) { showError('title', 'Please enter a headline.'); ok = false; }
+            if (!start) { showError('start', 'Please pick a start date and time.'); ok = false; }
+            if (f.kind === 'maintenance' && !end) {
+                showError('end', 'Planned maintenance needs an end time.'); ok = false;
+            } else if (f.kind === 'outages' && !$('f-ongoing').checked && !end) {
+                showError('end', 'Pick an end time, or tick "Still happening".'); ok = false;
+            }
+            if (start && end && end <= start) { showError('end', 'The end time must be after the start time.'); ok = false; }
+            if (!ok) {
+                var first = form.querySelector('.field-error:not([hidden])');
+                if (first) first.parentElement.querySelector('input').focus();
+                return;
+            }
+
+            if (editing) {
+                data[editing.kind][editing.index] = item;
+            } else {
+                data[f.kind].push(item);
+            }
+            resetForm();
+            refreshAll();
+            $('preview').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        $('cancel-btn').addEventListener('click', resetForm);
+        $('f-ongoing').addEventListener('change', syncEndField);
+        form.querySelectorAll('input[name="kind"]').forEach(function (r) {
+            r.addEventListener('change', syncEndField);
+        });
+        form.querySelectorAll('[data-now]').forEach(function (b) {
+            b.addEventListener('click', function () { $(b.getAttribute('data-now')).value = nowValue(); });
+        });
+
+        // ---------- step 3 + 4: preview and publish ----------
+
+        function renderPreview() {
+            var counts = A.render($('preview'), data, new Date());
+            $('preview-empty').hidden = counts.outages + counts.maintenance > 0;
+        }
+
+        function renderPublish() {
+            var json = serialize();
+            $('json-out').value = json;
+            var errors = A.validate(JSON.parse(json));
+            var blocked = $('publish-blocked');
+            if (errors.length) {
+                blocked.innerHTML = '';
+                var p = document.createElement('strong');
+                p.textContent = 'Fix these before publishing:';
+                var ul = document.createElement('ul');
+                errors.forEach(function (msg) {
+                    var li = document.createElement('li');
+                    li.textContent = msg;
+                    ul.appendChild(li);
+                });
+                blocked.appendChild(p);
+                blocked.appendChild(ul);
+            }
+            blocked.hidden = errors.length === 0;
+            $('publish-ready').hidden = errors.length > 0;
+        }
+
+        function refreshAll() {
+            renderList();
+            renderPreview();
+            renderPublish();
+            setDirty();
+        }
+
+        $('copy-btn').addEventListener('click', function () {
+            var text = serialize();
+            var done = function () {
+                var msg = $('copied-msg');
+                msg.hidden = false;
+                setTimeout(function () { msg.hidden = true; }, 4000);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done, fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+            function fallbackCopy() {
+                var ta = $('json-out');
+                ta.closest('details').open = true;
+                ta.focus();
+                ta.select();
+                try { document.execCommand('copy'); done(); } catch (err) {
+                    alert('Could not copy automatically. The text is selected below. Press Ctrl+C to copy it.');
+                }
+            }
+        });
+
+        window.addEventListener('beforeunload', function (e) {
+            if (dirty) { e.preventDefault(); e.returnValue = ''; }
+        });
+
+        // Keep statuses ("Showing now", "Resolved") current if the page stays open.
+        setInterval(function () { renderList(); renderPreview(); }, 60000);
+
+        // ---------- load the live alerts ----------
+
+        function setStatus(cls, text) {
+            var s = $('load-status');
+            s.className = 'notice ' + cls;
+            s.textContent = text;
+        }
+
+        resetForm();
+        A.load('alerts.json').then(function (loaded) {
+            data = {
+                outages: Array.isArray(loaded.outages) ? loaded.outages : [],
+                maintenance: Array.isArray(loaded.maintenance) ? loaded.maintenance : []
+            };
+            publishedJson = serialize();
+            var problems = A.validate(loaded);
+            if (problems.length) {
+                setStatus('warn', 'Loaded the current alerts, but some entries have problems. They are marked below. Fix or remove them, then publish.');
+            } else {
+                setStatus('ok', 'Loaded the current alerts at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) +
+                    '. If someone published in the last 2 minutes, reload this page before making changes.');
+            }
+            refreshAll();
+        }).catch(function (err) {
+            setStatus('bad', 'Could not load the current alerts (' + err.message + '). Reload the page to try again. ' +
+                'If you continue anyway, publishing will REPLACE all existing alerts with only what you add here.');
+            publishedJson = serialize();
+            refreshAll();
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "_help": "Outage and maintenance banners for the Help Desk page. Use alerts-editor.html to make changes instead of editing this file by hand.",
+  "outages": [
+    {
+      "title": "Email Service Disruption",
+      "description": "Users may experience delays in sending/receiving emails.",
+      "details": "The email service provider is working to resolve the issue.",
+      "start": "2025-11-21T01:00",
+      "end": "2025-11-21T10:25"
+    },
+    {
+      "title": "Avatar POS scan issues",
+      "description": "We are experiencing an issue with the POS scan module in myAvatar, that may cause that feature to be unavailable.",
+      "details": "The IS staff is working with the vendor to resolve the issue.",
+      "start": "2025-12-17T12:30",
+      "end": "2026-01-07T12:30"
+    },
+    {
+      "title": "Issue affecting Microsoft 365 Teams and Outlook",
+      "description": "We've received reports of an issue affecting Microsoft 365 services, including Teams and Outlook.",
+      "details": "We will keep everyone apprised of any updates.",
+      "start": "2026-01-21T12:30",
+      "end": "2026-01-21T15:00"
+    },
+    {
+      "title": "Service outage affecting wireless/internet service at multiple sites",
+      "description": "Issue identified: Radius Server not allowing logins. Employees may have difficulty utilizing Helio_Radius and general internet connectivity. We are currently investigating and will move to resolution as soon as the issue has been identified.",
+      "details": "At this time, there is no action required from users unless otherwise directed. We will continue to provide updates as progress is made and will notify you once services are fully restored.",
+      "start": "2026-02-26T01:30",
+      "end": "2026-02-26T13:10"
+    }
+  ],
+  "maintenance": [
+    {
+      "title": "Example Maintenance",
+      "description": "System upgrades and performance improvements will be performed.",
+      "details": "Some services may be temporarily unavailable during this window.",
+      "start": "2025-11-21T02:00",
+      "end": "2025-11-21T06:00"
+    }
+  ]
+}
