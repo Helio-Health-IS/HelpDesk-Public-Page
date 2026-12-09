@@ -206,3 +206,31 @@
         animation: none;
     }
 }
+
+/* Optional "More information" link on an alert */
+.alert-link {
+    margin-top: 8px;
+}
+
+.alert-link a {
+    display: inline-block;
+    background-color: #FFFFFF;
+    color: #CC0000;
+    font-weight: bold;
+    font-size: 0.9em;
+    padding: 5px 14px;
+    border-radius: 14px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.maintenance-alert .alert-link a {
+    color: #0052A3;
+}
+
+.alert-link a:hover,
+.alert-link a:focus-visible {
+    text-decoration: underline;
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}

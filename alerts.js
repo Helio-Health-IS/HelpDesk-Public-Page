@@ -37,6 +37,27 @@
         return d;
     }
 
+    // Only web and email links: blocks "javascript:" and other schemes that could run code on the page.
+    function isSafeUrl(url) {
+        return /^(https?:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+)$/i.test(url);
+    }
+
+    var DEFAULT_LINK_TEXT = 'More information';
+
+    function linkEl(item, className) {
+        var url = (item.linkUrl || '').trim();
+        if (!url || !isSafeUrl(url)) return null;
+        var wrap = el('div', className);
+        var a = el('a', '', (item.linkText || '').trim() || DEFAULT_LINK_TEXT);
+        a.href = url;
+        if (!/^mailto:/i.test(url)) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+        }
+        wrap.appendChild(a);
+        return wrap;
+    }
+
     function formatDate(d) {
         return d.toLocaleString(undefined, DATE_FORMAT);
     }
@@ -59,11 +80,19 @@
         if (typeof item.title !== 'string' || !item.title.trim()) {
             errors.push(who + ' needs a headline.');
         }
-        ['description', 'details'].forEach(function (field) {
+        ['description', 'details', 'linkText', 'linkUrl'].forEach(function (field) {
             if (item[field] !== undefined && item[field] !== null && typeof item[field] !== 'string') {
                 errors.push(who + ': "' + field + '" must be text.');
             }
         });
+        var linkUrl = typeof item.linkUrl === 'string' ? item.linkUrl.trim() : '';
+        var linkText = typeof item.linkText === 'string' ? item.linkText.trim() : '';
+        if (linkText && !linkUrl) {
+            errors.push(who + ' has link text but no link address.');
+        }
+        if (linkUrl && !isSafeUrl(linkUrl)) {
+            errors.push(who + ': the link address must start with https://, http://, or mailto: (got "' + linkUrl + '").');
+        }
         var start = parseDate(item.start);
         var end = parseDate(item.end);
         if (start === null) errors.push(who + ' needs a start time.');
@@ -169,6 +198,8 @@
             if (item.details && item.details.trim()) {
                 list.appendChild(el('div', 'outage-details', item.details.trim()));
             }
+            var link = linkEl(item, 'alert-link');
+            if (link) list.appendChild(link);
         });
         section.hidden = false;
         return items.length;
@@ -202,6 +233,8 @@
             if (item.details && item.details.trim()) {
                 box.appendChild(el('div', 'maintenance-details', item.details.trim()));
             }
+            var link = linkEl(item, 'alert-link');
+            if (link) box.appendChild(link);
             list.appendChild(box);
         });
         section.hidden = false;
@@ -258,6 +291,8 @@
 
     var api = {
         parseDate: parseDate,
+        isSafeUrl: isSafeUrl,
+        DEFAULT_LINK_TEXT: DEFAULT_LINK_TEXT,
         formatDate: formatDate,
         validate: validate,
         validateItem: validateItem,

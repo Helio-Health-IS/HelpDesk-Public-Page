@@ -162,6 +162,8 @@
             margin-bottom: 4px;
         }
         .field .sub { font-weight: 400; color: var(--muted); font-size: 0.9em; }
+        .sub-label { display: block; font-size: 0.9em; margin-bottom: 3px; }
+        .two-col > div { min-width: 0; }
         fieldset.field { border: 0; padding: 0; margin: 0 0 16px; }
         input[type="text"], textarea, input[type="datetime-local"] {
             width: 100%;
@@ -282,6 +284,21 @@
                 <textarea id="f-details" placeholder="e.g. No need to submit a ticket. We're working with the vendor and will post an update by 2:00 PM."></textarea>
             </div>
 
+            <fieldset class="field">
+                <legend>Link <span class="sub">(optional, adds a button to the banner, e.g. a vendor status page or a How-To)</span></legend>
+                <div class="two-col">
+                    <div>
+                        <label class="sub-label" for="f-link-text">Button text</label>
+                        <input type="text" id="f-link-text" maxlength="60" placeholder="More information">
+                    </div>
+                    <div>
+                        <label class="sub-label" for="f-link-url">Link address</label>
+                        <input type="text" id="f-link-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://...">
+                    </div>
+                </div>
+                <div class="field-error" id="err-link" hidden></div>
+            </fieldset>
+
             <div class="two-col">
                 <div class="field">
                     <label for="f-start">Start time</label>
@@ -400,6 +417,13 @@
                         end: item.end || ''
                     };
                     if (!clean.end && kind === 'outages') clean.end = null;
+                    // Only write link fields when there is a link, so plain alerts stay simple.
+                    var linkUrl = (item.linkUrl || '').trim();
+                    var linkText = (item.linkText || '').trim();
+                    if (linkUrl || linkText) {
+                        clean.linkText = linkText;
+                        clean.linkUrl = linkUrl;
+                    }
                     return clean;
                 });
             });
@@ -569,7 +593,7 @@
         }
 
         function clearErrors() {
-            ['title', 'start', 'end'].forEach(function (f) {
+            ['title', 'start', 'end', 'link'].forEach(function (f) {
                 var e = $('err-' + f);
                 e.hidden = true;
                 e.textContent = '';
@@ -605,6 +629,8 @@
             $('f-title').value = item.title || '';
             $('f-description').value = item.description || '';
             $('f-details').value = item.details || '';
+            $('f-link-text').value = item.linkText || '';
+            $('f-link-url').value = item.linkUrl || '';
             $('f-start').value = item.start || '';
             $('f-ongoing').checked = kind === 'outages' && !item.end;
             syncEndField();
@@ -618,6 +644,15 @@
             $('f-title').focus({ preventScroll: true });
         }
 
+        // Help people who paste "www.example.com" or a bare email address.
+        function normalizeUrl(raw) {
+            var url = (raw || '').trim();
+            if (!url) return '';
+            if (/^www\./i.test(url)) return 'https://' + url;
+            if (/^[^\s@:\/]+@[^\s@]+\.[^\s@]+$/.test(url)) return 'mailto:' + url;
+            return url;
+        }
+
         function readForm() {
             var kind = selectedKind();
             var ongoing = kind === 'outages' && $('f-ongoing').checked;
@@ -627,6 +662,8 @@
                     title: $('f-title').value.trim(),
                     description: $('f-description').value.trim(),
                     details: $('f-details').value.trim(),
+                    linkText: $('f-link-text').value.trim(),
+                    linkUrl: normalizeUrl($('f-link-url').value),
                     start: $('f-start').value,
                     end: ongoing ? null : $('f-end').value
                 }
@@ -650,6 +687,11 @@
                 showError('end', 'Pick an end time, or tick "Still happening".'); ok = false;
             }
             if (start && end && end <= start) { showError('end', 'The end time must be after the start time.'); ok = false; }
+            if (item.linkText && !item.linkUrl) {
+                showError('link', 'Add the link address, or clear the button text.'); ok = false;
+            } else if (item.linkUrl && !A.isSafeUrl(item.linkUrl)) {
+                showError('link', 'The link address should start with https:// (or be an email address).'); ok = false;
+            }
             if (!ok) {
                 var first = form.querySelector('.field-error:not([hidden])');
                 if (first) first.parentElement.querySelector('input').focus();
