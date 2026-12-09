@@ -28,6 +28,13 @@
       "details": "At this time, there is no action required from users unless otherwise directed. We will continue to provide updates as progress is made and will notify you once services are fully restored.",
       "start": "2026-02-26T01:30",
       "end": "2026-02-26T13:10"
+    },
+    {
+      "title": "UKG Single Sign on Outage",
+      "description": "Login to UKG via Single Sign On is currently offline. UKG is aware and they are working to resolve as soon as possible.",
+      "details": "If it is urgent, staff can request a password and can login to UKG (non-SSO) with their Helio.Health full email address and the UKG password.  If a new password is needed or reset it can be requested from humanresources@helio.health.",
+      "start": "2026-12-09T14:39",
+      "end": null
     }
   ],
   "maintenance": [
